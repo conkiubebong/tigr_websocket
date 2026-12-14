@@ -1,0 +1,22 @@
+"""websocket: the main import of tigr-websocket, WebSocket (RFC 6455) for Tigr.
+
+Re-exports the public API of `tigr_websocket` (the sans-IO core); both names give the same functions.
+It needs no other Tigr module. The socket adapter, the compression codec and the tigr-task adapter are
+imported from `tigr_websocket.netio`, `tigr_websocket.permessage_deflate` and `tigr_websocket.task_io`.
+See docs/README.md."""
+
+from tigr_websocket import FrameHeader, OP_CONTINUATION, OP_TEXT, OP_BINARY, OP_CLOSE, OP_PING, OP_PONG
+from tigr_websocket import HDR_INCOMPLETE, HDR_OK, HDR_ERROR, decode_header, encode_header, encode_frame, mask_bytes, valid_close_code, is_control
+from tigr_websocket import Utf8State, utf8_validate, utf8_encode, utf8_decode
+from tigr_websocket import WsConn, WsEvent, ws_client, ws_server, ROLE_CLIENT, ROLE_SERVER
+from tigr_websocket import EV_NONE, EV_TEXT, EV_BINARY, EV_CLOSE, EV_PING, EV_PONG, EV_ERROR
+from tigr_websocket import CLOSE_NORMAL, CLOSE_GOING_AWAY, CLOSE_PROTOCOL, CLOSE_UNSUPPORTED, CLOSE_NO_STATUS
+from tigr_websocket import CLOSE_INVALID_DATA, CLOSE_POLICY, CLOSE_TOO_BIG, CLOSE_INTERNAL
+from tigr_websocket import sha1, b64_encode, b64_decode
+from tigr_websocket import WS_GUID, accept_key, generate_key, header_get, header_tokens
+from tigr_websocket import ServerHandshake, ClientHandshake, server_accept, client_request, client_check_response, client_check_upgrade
+from tigr_websocket import ExtParam, ExtOffer, PmdConfig, PmdParams, parse_extensions, parse_window_bits
+from tigr_websocket import pmd_server_negotiate, pmd_client_offer, pmd_client_accept
+from tigr_websocket import WsFrame, WsSession, parse_frame, serialize_frame, websocket_accept_key
+from tigr_websocket import websocket_client_handshake, websocket_validate_handshake_response
+from tigr_websocket import websocket_open_localhost, websocket_set_limits, websocket_send, websocket_receive, websocket_close
