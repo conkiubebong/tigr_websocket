@@ -1,6 +1,10 @@
 {
   "name": "tigr_websocket",
   "description": "WebSocket (RFC 6455) and permessage-deflate (RFC 7692) for Tigr: sans-IO frame codec and connection state machine, compression codec, and a client and server socket adapter on tigr-net with the HTTP upgrade by tigr-http.",
+  "summary": "WebSocket (RFC 6455) and permessage-deflate (RFC 7692): sans-IO frame codec and state machine plus client and server socket adapters on tigr-net.",
+  "domain": "http-web",
+  "use_when": "Use it for WebSocket clients or servers; the core is sans-IO and compression and sockets need extra modules.",
+  "keywords": ["websocket", "ws", "rfc 6455", "permessage-deflate", "rfc 7692", "frames", "upgrade", "realtime"],
   "latest": "v0.6.0",
   "versions": {
     "v0.1.5": {
