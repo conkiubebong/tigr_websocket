@@ -1,15 +1,15 @@
-# Loopback WS server + client over the tigr-task real-time driver.
+# Loopback WS server + client over the tigr_task real-time driver.
 #
 # One server handler echoes N_MSGS text messages; one client sends them and verifies
 # the echoes, then performs a clean closing handshake.
 #
 # Native build only (sockets need a native build):
 #   daomai build tests/test_task_io.tg --release --path . \
-#       --path <tigr-net> --path <tigr-http> --path <tigr-deflate> --path <tigr-bytesutil> \
-#       --path e:\github\tigr-task \
+#       --path <tigr_net> --path <tigr_http> --path <tigr_deflate> --path <tigr_bytesutil> \
+#       --path e:\github\tigr_task \
 #       -o test_task_io.exe
 #
-# (tigr-task is LOCAL at e:\github\tigr-task until it is released)
+# (tigr_task is LOCAL at e:\github\tigr_task until it is released)
 import sys
 from testkit import check, check_eq, finish
 from tigr_net import Listener, listen, READABLE

@@ -1,5 +1,5 @@
-# Throughput of the codec and of permessage-deflate. Build native and run (needs tigr-deflate on the path):
-#   daomai build --release --path . --path <tigr-deflate> --path <tigr-bytesutil> --path <tigr-bytesutil>/bytes_utils/exports tests/bench_pmd.tg -o bench_pmd.exe
+# Throughput of the codec and of permessage-deflate. Build native and run (needs tigr_deflate on the path):
+#   daomai build --release --path . --path <tigr_deflate> --path <tigr_bytesutil> --path <tigr_bytesutil>/bytes_utils/exports tests/bench_pmd.tg -o bench_pmd.exe
 import sys
 import time
 from tigr_websocket import *

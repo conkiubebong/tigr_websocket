@@ -1,9 +1,9 @@
 """Sec-WebSocket-Extensions header parsing and permessage-deflate negotiation (RFC 6455 9.1, RFC 7692 7).
 
 Pure string logic: no compressor is needed here. The codec that uses the negotiated parameters
-is in `permessage_deflate` (it needs tigr-deflate).
+is in `permessage_deflate` (it needs tigr_deflate).
 
-Limit of this implementation: the compressor cannot shrink its LZ77 window (tigr-deflate has no
+Limit of this implementation: the compressor cannot shrink its LZ77 window (tigr_deflate has no
 window-bits setting), so an offer that forces `server_max_window_bits` below 15 on the server, or a
 server answer that forces `client_max_window_bits` below 15 on the client, is declined. Our decoder
 accepts every window size.
@@ -151,7 +151,7 @@ class PmdConfig:
 
     `enabled` false means the extension is neither offered nor accepted. The two
     `*_no_context_takeover` flags ask the peer (client side: offer; server side: demand in the
-    answer) to reset the named compressor after every message. `level` is the tigr-deflate level
+    answer) to reset the named compressor after every message. `level` is the tigr_deflate level
     (0-9, -1 = 6) of our compressor. Messages shorter than `min_size` bytes are sent uncompressed
     (valid: RSV1 is per message).
     """

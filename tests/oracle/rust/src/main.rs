@@ -1,4 +1,4 @@
-// Rust oracles for tigr-websocket.
+// Rust oracles for tigr_websocket.
 //
 //   ws-oracle-rust tung-server ADDR [LIMIT]
 //   ws-oracle-rust tung-client URL [GROUP] [LIMIT]

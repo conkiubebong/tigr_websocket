@@ -1,6 +1,6 @@
 # Socket adapter throughput on loopback (one process, one thread, poll driven): echo round trips per second
 # for small messages, and MB/s for 1 MB messages, plain and with permessage-deflate. Native build:
-#   daomai build --release tests/bench_net.tg --path . <paths of tigr-net, tigr-http, tigr-deflate, tigr-bytesutil> -o bench_net.exe
+#   daomai build --release tests/bench_net.tg --path . <paths of tigr_net, tigr_http, tigr_deflate, tigr_bytesutil> -o bench_net.exe
 from tigr_net import Conn, Listener, Poller, dial, listen, now_ms, EV_READ, EV_WRITE
 from tigr_websocket import WsEvent, EV_TEXT, EV_BINARY, utf8_encode
 from tigr_websocket.netio import WsSocket, WsConfig, ws_server_socket, ws_client_socket, ST_OPEN, ST_HANDSHAKE

@@ -10,7 +10,7 @@ The sans-IO core needs no other Tigr module. The compression codec and the socke
 
 ```sh
 daomai install tigr_websocket
-daomai install tigr-net-0.1.1 tigr-http-0.2.0 tigr-deflate-0.2.0 tigr-bytesutil-0.1.5
+daomai install tigr_net-0.3.0 tigr_http-0.3.0 tigr_deflate-0.3.0 tigr_bytesutil-0.2.0
 ```
 
 `daomai install` does not fetch dependencies by itself, so `tigr_deflate`'s own dependency `tigr_bytesutil` is listed too.

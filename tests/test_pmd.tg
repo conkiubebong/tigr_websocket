@@ -1,7 +1,7 @@
 # permessage-deflate (RFC 7692): negotiation, the codec over WsConn, protocol errors, limits and golden
 # vectors captured from gorilla/websocket 1.5.3 and yawc 0.5.0 (tests/golden/pmd_*.txt).
-# Run from the repository root with tigr-deflate (and tigr-bytesutil) on the path:
-#   daomai run --path . --path <tigr-deflate> --path <tigr-bytesutil> --path <tigr-bytesutil>/bytes_utils/exports tests/test_pmd.tg
+# Run from the repository root with tigr_deflate (and tigr_bytesutil) on the path:
+#   daomai run --path . --path <tigr_deflate> --path <tigr_bytesutil> --path <tigr_bytesutil>/bytes_utils/exports tests/test_pmd.tg
 import sys
 import fs
 from tigr_websocket import *

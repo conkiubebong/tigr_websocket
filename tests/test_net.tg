@@ -1,7 +1,7 @@
 # Loopback tests of the socket adapter: a Tigr server and a Tigr client in one process, both driven by
 # the poll-friendly calls (on_readable / on_writable) over real TCP sockets on ports the system picks.
 # Native build only:
-#   daomai build tests/test_net.tg --path . --path <tigr-net> --path <tigr-http> --path <tigr-deflate> ... -o test_net.exe
+#   daomai build tests/test_net.tg --path . --path <tigr_net> --path <tigr_http> --path <tigr_deflate> ... -o test_net.exe
 # Linux: add --target=linux and a tigr_net_sys.tg that selects tigr_net.linux.sys (see tests/run_tests.ps1).
 from testkit import check, check_eq, check_str, finish
 from tigr_net import Conn, Listener, Poller, dial, listen, now_ms, wait_fd, READABLE, WRITABLE, EV_READ, EV_WRITE

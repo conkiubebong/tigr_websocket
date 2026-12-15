@@ -4,7 +4,7 @@ Public API and dependency map for **tigr_websocket** (main import `websocket` an
 
 ## Capabilities
 
-Install with `daomai install tigr_websocket`. The sans-IO core (`tigr_websocket`) has no Tigr dependency. The compression codec and the socket adapter need `tigr_deflate`, `tigr_net` and `tigr_http` (and tigr_deflate's own dependency `tigr_bytesutil`), installed by hand: `daomai install tigr-net-0.1.1 tigr-http-0.2.0 tigr-deflate-0.2.0 tigr-bytesutil-0.1.5`. Verified targets: windows-x64 and linux-x64 (a Linux program also needs tigr_net's one-line `tigr_net_sys.tg`).
+Install with `daomai install tigr_websocket`. The sans-IO core (`tigr_websocket`) has no Tigr dependency. The compression codec and the socket adapter need `tigr_deflate`, `tigr_net` and `tigr_http` (and tigr_deflate's own dependency `tigr_bytesutil`), installed by hand: `daomai install tigr_net-0.3.0 tigr_http-0.3.0 tigr_deflate-0.3.0 tigr_bytesutil-0.2.0`. Verified targets: windows-x64 and linux-x64 (a Linux program also needs tigr_net's one-line `tigr_net_sys.tg`).
 
 | Task | Public API | Source owner |
 | --- | --- | --- |

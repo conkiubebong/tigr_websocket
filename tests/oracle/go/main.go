@@ -1,4 +1,4 @@
-// Go oracle for tigr-websocket: gorilla/websocket 1.5.3 as an echo server and as a scenario client.
+// Go oracle for tigr_websocket: gorilla/websocket 1.5.3 as an echo server and as a scenario client.
 //
 //	oracle server -addr 127.0.0.1:9001 [-compress] [-limit N]     echo server on /echo
 //	oracle client -url ws://127.0.0.1:9001/echo [-compress] [-expect-compressed=true|false] [-limit N]

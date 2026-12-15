@@ -1,10 +1,10 @@
 # tigr_websocket/task_io.tg — WsSocket adapter for tigr_task (IO-watch integration).
 #
-# requires tigr-task >= 0.1.0
+# requires tigr_task >= 0.1.0
 #
-# tigr-task is currently LOCAL (not yet released as of 2026-12-12). To build programs
-# that use this file, pass  --path e:\github\tigr-task  to daomai. Remove the override
-# and add tigr-task to this module's update.json dependencies when it is published.
+# tigr_task is currently LOCAL (not yet released as of 2026-12-12). To build programs
+# that use this file, pass  --path e:\github\tigr_task  to daomai. Remove the override
+# and add tigr_task to this module's update.json dependencies when it is published.
 #
 # Server-side pattern (accept-loop task, then handler task):
 #
@@ -41,7 +41,7 @@ from tigr_websocket._conn import ROLE_CLIENT
 
 
 class WsTaskConn:
-    """WsSocket paired with a tigr-task I/O channel.
+    """WsSocket paired with a tigr_task I/O channel.
 
     After construction (from ws_task_serve or ws_task_connect) call rewatch(rt) once to
     register the socket with the runtime. When the io channel fires (rt.recv returns OK),

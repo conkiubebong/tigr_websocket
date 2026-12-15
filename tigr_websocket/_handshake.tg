@@ -1,7 +1,7 @@
 """Opening handshake (RFC 6455 section 4) without an HTTP parser.
 
-The HTTP request or response is parsed elsewhere (tigr-http); these helpers take the
-already-parsed fields (`dict[str, str]` of headers, as tigr-http produces) and return
+The HTTP request or response is parsed elsewhere (tigr_http); these helpers take the
+already-parsed fields (`dict[str, str]` of headers, as tigr_http produces) and return
 decisions plus the text to send back.
 """
 

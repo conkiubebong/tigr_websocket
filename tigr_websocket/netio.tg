@@ -1,9 +1,9 @@
-"""WebSocket over tigr-net sockets, client and server, with the opening handshake run by tigr-http.
+"""WebSocket over tigr_net sockets, client and server, with the opening handshake run by tigr_http.
 
 Imports: `tigr_net` (sockets), `tigr_http` (upgrade handshake: `PullSession` on the server side,
-`ClientConn` on the client side), `tigr_websocket.permessage_deflate` (tigr-deflate). Build natively
+`ClientConn` on the client side), `tigr_websocket.permessage_deflate` (tigr_deflate). Build natively
 (`daomai build`); sockets do not work under `daomai run`. On Linux put the one-line `tigr_net_sys.tg`
-of tigr-net next to the program (see its README).
+of tigr_net next to the program (see its README).
 
 One `WsSocket` owns one TCP connection and runs the sans-IO `WsConn` over it. Everything is plain
 functions and concrete classes (no virtual calls, no module variables) so it also builds for
@@ -153,7 +153,7 @@ class WsConfig:
 
 
 class WsSocket:
-    """One WebSocket connection over a tigr-net `Conn`.
+    """One WebSocket connection over a tigr_net `Conn`.
 
     State `state`: ST_HANDSHAKE, ST_OPEN, ST_CLOSING (we sent a close frame), ST_CLOSED (closing handshake
     done or the peer's TCP end reached after it), ST_FAILED (`err` < 0 and `err_text` say why).

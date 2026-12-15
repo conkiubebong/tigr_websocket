@@ -27,8 +27,8 @@ function Fail-Build([string]$what) { Write-Host "BUILD FAILED: $what"; exit 1 }
 if (Test-Path $prj) { Remove-Item $prj -Recurse -Force }
 New-Item -ItemType Directory $prj | Out-Null
 Push-Location $prj
-foreach ($m in 'tigr-net-0.1.1', 'tigr-http-0.2.0', 'tigr-deflate-0.2.0', 'tigr-bytesutil-0.1.5') {
-    & $Daomai install $m | Out-Null
+foreach ($m in 'tigr_net-0.3.0', 'tigr_http-0.3.0', 'tigr_deflate-0.3.0', 'tigr_bytesutil-0.2.0') {
+    & $Daomai install -y $m | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail-Build "daomai install $m" }
 }
 foreach ($f in 'interop_server.tg', 'interop_client.tg', 'interop_common.tg') { Copy-Item (Join-Path $root "tests\$f") $prj }

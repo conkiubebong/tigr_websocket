@@ -1,7 +1,7 @@
-"""websocket: the main import of tigr-websocket, WebSocket (RFC 6455) for Tigr.
+"""websocket: the main import of tigr_websocket, WebSocket (RFC 6455) for Tigr.
 
 Re-exports the public API of `tigr_websocket` (the sans-IO core); both names give the same functions.
-It needs no other Tigr module. The socket adapter, the compression codec and the tigr-task adapter are
+It needs no other Tigr module. The socket adapter, the compression codec and the tigr_task adapter are
 imported from `tigr_websocket.netio`, `tigr_websocket.permessage_deflate` and `tigr_websocket.task_io`.
 See docs/README.md."""
 

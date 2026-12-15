@@ -1,4 +1,4 @@
-"""permessage-deflate (RFC 7692) over a sans-IO `WsConn`. Needs tigr-deflate.
+"""permessage-deflate (RFC 7692) over a sans-IO `WsConn`. Needs tigr_deflate.
 
 Typical flow, after the opening handshake negotiated parameters with `pmd_server_negotiate` or
 `pmd_client_accept`:
