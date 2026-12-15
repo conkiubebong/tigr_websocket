@@ -4,7 +4,7 @@
 
 - TLS: `wss://` is refused with `-NET_E_UNSUPPORTED`.
 - Extensions other than permessage-deflate.
-- permessage-deflate windows below 15 bits. `tigr-deflate` has no window-bits setting, so the compressor always uses a 32 KiB window. A client offer with `server_max_window_bits` below 15 is declined (the next offer is tried, else no extension), and a server answer with `client_max_window_bits` is a handshake failure because the client never offers it. `server_no_context_takeover` and `client_no_context_takeover` are offered and accepted, and the decompressor accepts any window the peer chose.
+- permessage-deflate windows below 15 bits. `tigr_deflate` has no window-bits setting, so the compressor always uses a 32 KiB window. A client offer with `server_max_window_bits` below 15 is declined (the next offer is tried, else no extension), and a server answer with `client_max_window_bits` is a handshake failure because the client never offers it. `server_no_context_takeover` and `client_no_context_takeover` are offered and accepted, and the decompressor accepts any window the peer chose.
 - Incremental compression of a message that is still being produced.
 
 ## Behaviour to know about
@@ -25,4 +25,4 @@
 
 ## `--strict`
 
-The module's own files passed the ownership checker when last checked, but test programs, `tigr-deflate` and other modules did not, so a whole program cannot pass the flag yet. Filter the diagnostics to `./tigr_websocket/*` to check this module. The test runner does not use the flag.
+The module's own files passed the ownership checker when last checked, but test programs, `tigr_deflate` and other modules did not, so a whole program cannot pass the flag yet. Filter the diagnostics to `./tigr_websocket/*` to check this module. The test runner does not use the flag.

@@ -3,10 +3,10 @@
 From the repository root:
 
 ```sh
-powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 -Daomai path\to\daomai.exe [-NoLinux] [-Interop] [-NoRust] [-TigrTask path\to\tigr-task]
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 -Daomai path\to\daomai.exe [-NoLinux] [-Interop] [-NoRust] [-TigrTask path\to\tigr_task]
 ```
 
-The script installs the four pinned modules with `daomai install` into a temporary project, then runs:
+The script builds against the sibling checkouts `tigr_net`, `tigr_http`, `tigr_deflate`, `tigr_checksums` and `tigr_bytesutil`, then runs:
 
 - `tests/test_conn.tg` (75 checks): RFC 6455 section 5.7 examples, SHA-1 and Base64 vectors, UTF-8 edge cases, round trips, 300 KB messages in odd chunks, fragmentation, failures and limits, close handshake, handshake helpers, v0.1 API.
 - `tests/test_golden.tg` (288 checks, 71 decision cases): frame encodings and stream decoding compared with `tungstenite` 0.30.0 and `gorilla/websocket` 1.5.3 (`tests/golden/*.txt`), each also fed byte by byte. `tests/golden/regenerate.ps1` rebuilds the vectors. Documented differences from gorilla: it does not validate UTF-8 and accepts a one-byte close payload; this module follows tungstenite.

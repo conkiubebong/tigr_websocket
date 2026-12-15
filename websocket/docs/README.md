@@ -1,4 +1,4 @@
-# tigr-websocket documentation
+# tigr_websocket documentation
 
 Using the module:
 
@@ -6,8 +6,8 @@ Using the module:
 - [Core](core.md): the sans-IO connection, events, limits, frames, UTF-8
 - [Opening handshake](handshake.md): checking and building the upgrade, extension negotiation
 - [Compression](compression.md): permessage-deflate
-- [Sockets](sockets.md): clients and servers on `tigr-net`
-- [Tasks](tasks.md): the `tigr-task` adapter
+- [Sockets](sockets.md): clients and servers on `tigr_net`
+- [Tasks](tasks.md): the `tigr_task` adapter
 - [v0.1 API](legacy.md): the older `str` based functions
 - [Limits and troubleshooting](troubleshooting.md)
 - [Changes between versions](changes.md)

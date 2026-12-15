@@ -11,7 +11,7 @@ Removes no exported name and no documented behaviour. Changes to know about:
 - Data frames with RSV1 are still a protocol error (1002) until `pmd_attach` sets `rsv1_ok`; RSV2 and RSV3 are always errors.
 - Undocumented internals of `WsConn` changed: the attributes `outbuf` and `msg_data` are now `out_box` and `msg_box` (one-element lists). Use `take_output()` and `take_events()`.
 - `server_accept` gained an optional last parameter `extension`; `ServerHandshake` gained `offered_extensions`; `ClientHandshake` gained `extensions`; `client_check_response` is unchanged.
-- New: `tigr_websocket.permessage_deflate` and `tigr_websocket.netio` (they need `tigr-deflate`, `tigr-net` and `tigr-http` and are never imported by `tigr_websocket` itself), `PmdConfig`, `pmd_*`, `WsConn.fail`, `WsConn.send_raw_message`, `EV_NONE`.
+- New: `tigr_websocket.permessage_deflate` and `tigr_websocket.netio` (they need `tigr_deflate`, `tigr_net` and `tigr_http` and are never imported by `tigr_websocket` itself), `PmdConfig`, `pmd_*`, `WsConn.fail`, `WsConn.send_raw_message`, `EV_NONE`.
 
 ## v0.2.0
 

@@ -6,8 +6,8 @@ flowchart LR
   netio --> pmd[permessage_deflate]
   pmd --> conn
   conn --> frame[frames and UTF-8]
-  netio --> net[tigr-net, tigr-http]
-  pmd --> deflate[tigr-deflate]
+  netio --> net[tigr_net, tigr_http]
+  pmd --> deflate[tigr_deflate]
   task[task_io] --> netio
 ```
 
@@ -20,8 +20,8 @@ The file that owns each public name is listed in the [module map](../../MODULE_M
 - Limits are checked from the frame header, so a hostile 4 GiB length costs nothing. Decompression is bounded by `max_message` per message (the inflater gets that cap), which is the whole defense against bombs: 3 MB of zeros that compress to a few KB are refused at the limit with close 1009 without inflating the rest (tested for single frames and for fragmented messages).
 - Text is validated incrementally (a Hoehrmann-style range check per lead byte), failing on the first bad byte (close 1007), including a sequence split across fragments. Compressed text is validated after inflating. `gorilla/websocket` leaves this to the application; this module follows `tungstenite` and the RFC.
 - permessage-deflate is a layer around `WsConn`, not inside it: the core imports no other Tigr module, so it installs alone and users that only need the handshake pull nothing extra. `WsConn` only knows RSV1 (`rsv1_ok`) and the `compressed` flag of an event; `Pmd` inflates and deflates. A message is one DEFLATE stream ended by a sync flush whose `00 00 ff ff` is not sent (RFC 7692 7.2.1). A context-takeover compressor keeps one `Deflater` for the whole connection; `*_no_context_takeover` uses a full flush (compressor) or a new `Inflater` (decompressor) per message. Short messages (`min_size`, default 32) and hand-fragmented sends go out plain, which the RFC allows per message.
-- The HTTP upgrade is done by `tigr-http` (`PullSession` on the server, `ClientConn` on the client), so the request smuggling and header injection defenses of that module apply. The server answers 101 through the same connection object and takes the bytes it had already read from `take_buffered()`.
-- Sockets use the non-blocking calls and `Poller` of `tigr-net`; the blocking calls are loops over the same primitives with deadlines, so there are no threads. No random number generator is built in: the caller supplies entropy.
+- The HTTP upgrade is done by `tigr_http` (`PullSession` on the server, `ClientConn` on the client), so the request smuggling and header injection defenses of that module apply. The server answers 101 through the same connection object and takes the bytes it had already read from `take_buffered()`.
+- Sockets use the non-blocking calls and `Poller` of `tigr_net`; the blocking calls are loops over the same primitives with deadlines, so there are no threads. No random number generator is built in: the caller supplies entropy.
 - `list[int]` costs 8 bytes per byte, so the hot paths use slices and in-place masking and hand buffers over instead of copying. Because `--strict` borrows parameters, buffers that are stored are copied once, and list fields are held in one-element boxes so that `pop` can move them out.
 
 ## Origin

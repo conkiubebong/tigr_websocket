@@ -1,4 +1,4 @@
-﻿# Runs every test of tigr-websocket from a clean checkout (run from any directory).
+﻿# Runs every test of tigr_websocket from a clean checkout (run from any directory).
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 [-Daomai PATH] [-NoLinux] [-Interop] [-NoRust] [-TigrTask PATH]
 #
@@ -9,24 +9,20 @@
 # 3. Linux x64: the same programs cross-built (--target=linux) and run in WSL; skipped with -NoLinux or without WSL.
 # 4. -Interop adds tests/interop.ps1 (gorilla/websocket, tungstenite and yawc in both directions; needs go and
 #    cargo, see that file).
-# 5. -TigrTask PATH: also build and run test_task_io (tigr-task integration) with tigr-task from PATH.
-#    tigr-task is not yet released; pass the local repo root, e.g. -TigrTask e:\github\tigr-task.
-# tigr-net 0.1.1, tigr-http 0.2.0, tigr-deflate 0.2.0 and tigr-bytesutil 0.1.5 are installed with `daomai install`
-# into a temporary project first (network access to GitHub is needed once).
+# 5. -TigrTask PATH: also build and run test_task_io (tigr_task integration) with tigr_task from PATH.
+#    tigr_task is not yet released; pass the local repo root, e.g. -TigrTask e:\github\tigr_task.
+# tigr_net, tigr_http, tigr_deflate, tigr_checksums and tigr_bytesutil are the sibling checkouts next to this one.
 param([string]$Daomai = $(if ($env:DAOMAI) { $env:DAOMAI } else { 'daomai' }), [switch]$NoLinux, [switch]$Interop, [switch]$NoRust, [string]$TigrTask = '')
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('tigr-ws-tests-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $tmp | Out-Null
-$prj = Join-Path $tmp 'project'; New-Item -ItemType Directory $prj | Out-Null
-Push-Location $prj
-foreach ($m in 'tigr-net-0.1.1', 'tigr-http-0.2.0', 'tigr-deflate-0.2.0', 'tigr-bytesutil-0.1.5') {
-    & $Daomai install $m | Out-Null
-    if ($LASTEXITCODE -ne 0) { Write-Host "FAILED: daomai install $m"; exit 1 }
+$deps = @()
+foreach ($m in 'tigr_net', 'tigr_http', 'tigr_deflate', 'tigr_checksums', 'tigr_bytesutil') {
+    $dir = Join-Path (Split-Path -Parent $root) $m
+    if (-not (Test-Path $dir)) { Write-Host "FAILED: $m checkout not found at $dir"; exit 1 }
+    $deps += @('--path', $dir)
 }
-Pop-Location
-$mods = Join-Path $prj 'modules'
-$deps = @('--path', "$mods\tigr-net", '--path', "$mods\tigr-http", '--path', "$mods\tigr-deflate", '--path', "$mods\tigr-bytesutil", '--path', "$mods\tigr-bytesutil\bytes_utils\exports")
 $linuxSys = Join-Path $tmp 'linux_sys'; New-Item -ItemType Directory $linuxSys | Out-Null
 Set-Content (Join-Path $linuxSys 'tigr_net_sys.tg') "from tigr_net.linux.sys import *`n"
 Set-Location $root
@@ -67,7 +63,7 @@ if (-not $NoLinux -and (Get-Command wsl -ErrorAction SilentlyContinue)) {
 }
 
 if ($TigrTask -ne '') {
-    Step 'test_task_io (tigr-task integration)' {
+    Step 'test_task_io (tigr_task integration)' {
         $taskDeps = $deps + @('--path', $TigrTask)
         & $Daomai build --release --path . @taskDeps tests/test_task_io.tg -o "$tmp\test_task_io.exe"
         if ($LASTEXITCODE -eq 0) { & "$tmp\test_task_io.exe" }

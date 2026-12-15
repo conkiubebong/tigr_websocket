@@ -1,11 +1,11 @@
-# Cross tests of tigr-websocket against Go gorilla/websocket, Rust tungstenite and Rust yawc, in both directions,
+# Cross tests of tigr_websocket against Go gorilla/websocket, Rust tungstenite and Rust yawc, in both directions,
 # with and without permessage-deflate, on Windows x64 (native) and Linux x64 (cross-built, run in WSL).
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests/interop.ps1 [-Daomai PATH] [-Target windows|linux|both] [-NoRust] [-Work DIR]
 #
 # Needs: go on PATH; for -Target linux also WSL; Rust (cargo) for the tungstenite and yawc oracles, with
 # RUSTUP_HOME / CARGO_HOME set (see the README) and, for the Linux oracle, the x86_64-unknown-linux-musl target.
-# Installs tigr-net 0.1.1, tigr-http 0.2.0, tigr-deflate 0.2.0 and tigr-bytesutil 0.1.5 with `daomai install`
+# Installs tigr_net 0.1.1, tigr_http 0.2.0, tigr_deflate 0.2.0 and tigr_bytesutil 0.1.5 with `daomai install`
 # into a temporary project and builds the Tigr programs against them and this checkout.
 # Prints one line per case ("OK" or "FAIL" with the counts of the oracle's PASS/FAIL lines) and exits 1 on any failure.
 param(

@@ -1,6 +1,6 @@
 # Opening handshake
 
-These helpers do not parse HTTP: they take the fields your HTTP layer parsed and return a decision plus the text to send. The [socket adapter](sockets.md) does all of this for you with `tigr-http`.
+These helpers do not parse HTTP: they take the fields your HTTP layer parsed and return a decision plus the text to send. The [socket adapter](sockets.md) does all of this for you with `tigr_http`.
 
 ```tigr
 from tigr_websocket import generate_key, server_accept, client_request, client_check_response

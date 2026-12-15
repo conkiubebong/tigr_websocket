@@ -18,4 +18,4 @@ Recorded with `daomai build --release` (DaoMai 0.2.4, Windows x64, one machine, 
 | Sockets, permessage-deflate: 100 byte echo round trips | about 4,600/s (WSL: 4,300/s) |
 | Sockets, permessage-deflate: 1 MB compressible / random message echoed | about 14 / 5 MB/s (WSL: 14 / 4) |
 
-These are ceilings of the `list[int]` representation on that compiler and of `tigr-deflate` 0.2.0 (about 7 times slower than zlib at decoding); a native byte-buffer type would be several times faster. For reference, v0.2.0 measured the plain codec rows at 95, 22 and 26 MB/s before the ownership changes; they are unchanged within noise.
+These are ceilings of the `list[int]` representation on that compiler and of `tigr_deflate` 0.2.0 (about 7 times slower than zlib at decoding); a native byte-buffer type would be several times faster. For reference, v0.2.0 measured the plain codec rows at 95, 22 and 26 MB/s before the ownership changes; they are unchanged within noise.

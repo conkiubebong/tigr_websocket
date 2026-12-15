@@ -1,6 +1,6 @@
 # Sockets
 
-`tigr_websocket.netio` runs a `WsConn` over a `tigr-net` connection and does the HTTP upgrade with `tigr-http`. Install the four extra modules ([Getting started](getting-started.md)) and build natively: sockets do not work under `daomai run`.
+`tigr_websocket.netio` runs a `WsConn` over a `tigr_net` connection and does the HTTP upgrade with `tigr_http`. Install the four extra modules ([Getting started](getting-started.md)) and build natively: sockets do not work under `daomai run`.
 
 ## Blocking server and client
 

@@ -1,6 +1,6 @@
 # Compression (permessage-deflate)
 
-`tigr_websocket.permessage_deflate` implements RFC 7692 on top of a `WsConn`. It needs `tigr-deflate` and `tigr-bytesutil` ([install](getting-started.md)). The [socket adapter](sockets.md) uses it when `cfg.pmd.enabled` is true.
+`tigr_websocket.permessage_deflate` implements RFC 7692 on top of a `WsConn`. It needs `tigr_deflate` and `tigr_bytesutil` ([install](getting-started.md)). The [socket adapter](sockets.md) uses it when `cfg.pmd.enabled` is true.
 
 ```tigr
 from tigr_websocket import ws_client, ws_server, PmdConfig, pmd_client_offer, pmd_server_negotiate, pmd_client_accept, ROLE_CLIENT, ROLE_SERVER
@@ -35,7 +35,7 @@ main()
 | Field | Default | Meaning |
 |---|---|---|
 | `enabled` | `False` | offer or accept the extension |
-| `level` | 1 | `tigr-deflate` level of our compressor (0 to 9, -1 means 6) |
+| `level` | 1 | `tigr_deflate` level of our compressor (0 to 9, -1 means 6) |
 | `min_size` | 32 | shorter messages are sent uncompressed (allowed: RSV1 is per message) |
 | `server_no_context_takeover` | `False` | the server resets its compressor after every message |
 | `client_no_context_takeover` | `False` | the client resets its compressor after every message |

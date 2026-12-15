@@ -1,8 +1,8 @@
-# tigr-task adapter
+# tigr_task adapter
 
-`tigr_websocket.task_io` lets a [`WsSocket`](sockets.md) wait inside the `tigr-task` scheduler instead of its own poll loop. It needs `tigr-task` (0.1.0 or later) besides the modules of the socket adapter.
+`tigr_websocket.task_io` lets a [`WsSocket`](sockets.md) wait inside the `tigr_task` scheduler instead of its own poll loop. It needs `tigr_task` (0.1.0 or later) besides the modules of the socket adapter.
 
-`tigr-task` is not listed in this module's `update.json` dependencies, so install it yourself. Note that `tigr-task` 0.1.0 declares `tigr-net` 0.2.0, while this module pins `tigr-net` 0.1.1. The test `tests/test_task_io.tg` was run with `tigr-net` 0.1.1 and a source checkout of `tigr-task`.
+`tigr_task` is not listed in this module's `update.json` dependencies, so install it yourself. Note that `tigr_task` 0.1.0 declares `tigr_net` 0.2.0, while this module pins `tigr_net` 0.1.1. The test `tests/test_task_io.tg` was run with `tigr_net` 0.1.1 and a source checkout of `tigr_task`.
 
 ## Calls
 

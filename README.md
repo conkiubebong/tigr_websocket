@@ -1,11 +1,11 @@
-# tigr-websocket
+# tigr_websocket
 
-WebSocket (RFC 6455) and permessage-deflate (RFC 7692) for Tigr: a sans-IO frame codec and connection state machine over `list[int]` bytes, a compression codec on top of it, and a socket adapter for clients and servers on `tigr-net` with the HTTP upgrade done by `tigr-http`. Tested on Windows x64 and Linux x64 (WSL Debian). No TLS: `wss://` is refused.
+WebSocket (RFC 6455) and permessage-deflate (RFC 7692) for Tigr: a sans-IO frame codec and connection state machine over `list[int]` bytes, a compression codec on top of it, and a socket adapter for clients and servers on `tigr_net` with the HTTP upgrade done by `tigr_http`. Tested on Windows x64 and Linux x64 (WSL Debian). No TLS: `wss://` is refused.
 
 ## Install
 
 ```sh
-daomai install tigr-websocket
+daomai install tigr_websocket
 ```
 
 That is enough for the core. Compression and sockets need more modules, see [Getting started](websocket/docs/getting-started.md).
@@ -39,6 +39,6 @@ main()
 | `websocket` | the same API under the main name (not in v0.5.0; comes with the next release) | [Getting started](websocket/docs/getting-started.md) |
 | `tigr_websocket.netio` | client and server on sockets, blocking or poll-driven | [Sockets](websocket/docs/sockets.md) |
 | `tigr_websocket.permessage_deflate` | message compression | [Compression](websocket/docs/compression.md) |
-| `tigr_websocket.task_io` | adapter for the `tigr-task` scheduler | [Tasks](websocket/docs/tasks.md) |
+| `tigr_websocket.task_io` | adapter for the `tigr_task` scheduler | [Tasks](websocket/docs/tasks.md) |
 
 Full index: [websocket/docs/README.md](websocket/docs/README.md). Licence: MIT ([LICENSE](websocket/LICENSE)); upstream notices in [LICENSE-UPSTREAM](websocket/LICENSE-UPSTREAM).
