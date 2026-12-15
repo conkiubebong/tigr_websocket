@@ -1,0 +1,15 @@
+# Build, test and publish deterministic module ZIPs on version tags.
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  module:
+    uses: conkiubebong/Tigr/.github/workflows/module-release.yml@main
