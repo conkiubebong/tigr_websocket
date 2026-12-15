@@ -131,6 +131,7 @@ After a failure or the closing handshake the socket sends a FIN and drains the p
 | `close_timeout_ms` | 3000 | wait for the peer while closing |
 | `ping_interval_ms` | 0 (off) | ping after this much silence |
 | `pong_timeout_ms` | 10000 | fail when nothing arrives this long after the ping |
+| `io_chunk` | 4096 | per-connection read/write scratch size; clamped to 512..65536. Keep it small for large idle fleets; frame/message limits are independent. |
 | `entropy` | `[]` | random bytes for client masks and key; empty uses a clock-seeded generator |
 
 Each socket keeps its own `copy()` of the config.

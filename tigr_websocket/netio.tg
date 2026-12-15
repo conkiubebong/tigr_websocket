@@ -61,7 +61,7 @@ WS_E_PONG_TIMEOUT: int = -7004
 
 CLOSE_ABNORMAL: int = 1006
 
-_CHUNK: int = 65536
+_CHUNK: int = 4096
 
 
 def _zeros(n: int) -> list[u8]:
@@ -103,6 +103,7 @@ class WsConfig:
     close_timeout_ms: int
     ping_interval_ms: int
     pong_timeout_ms: int
+    io_chunk: int
     entropy: list[int]
 
     def __init__(self) -> None:
@@ -120,6 +121,11 @@ class WsConfig:
         self.close_timeout_ms = 3000
         self.ping_interval_ms = 0
         self.pong_timeout_ms = 10000
+        # Per-connection socket I/O scratch space. Keep this small for large
+        # idle fleets; frame/message limits remain independent and are still
+        # enforced by WsConn. 4096 bytes is enough for normal control frames
+        # and avoids a 128 KiB allocation per idle socket.
+        self.io_chunk = _CHUNK
         self.entropy = []
 
     def add_header(self, name: str, value: str) -> None:
@@ -148,6 +154,7 @@ class WsConfig:
         c.close_timeout_ms = self.close_timeout_ms
         c.ping_interval_ms = self.ping_interval_ms
         c.pong_timeout_ms = self.pong_timeout_ms
+        c.io_chunk = self.io_chunk
         c.entropy = self.entropy[0:len(self.entropy)]
         return c
 
@@ -226,8 +233,13 @@ class WsSocket:
         self.outpos = 0
         self.inq = []
         self.ready = []
-        self.rbuf = _zeros(_CHUNK)
-        self.wbuf = _zeros(_CHUNK)
+        chunk: int = self.cfg.io_chunk
+        if chunk < 512:
+            chunk = 512
+        if chunk > 65536:
+            chunk = 65536
+        self.rbuf = _zeros(chunk)
+        self.wbuf = _zeros(chunk)
         self.eof = False
         self.fail_after_flush = False
         now: int = now_ms()
@@ -345,8 +357,8 @@ ext_event would return an event."""
 
     def _load_wbuf(self) -> int:
         n: int = len(self.outq) - self.outpos
-        if n > _CHUNK:
-            n = _CHUNK
+        if n > len(self.wbuf):
+            n = len(self.wbuf)
         i: int = 0
         at: int = self.outpos
         while i < n:
@@ -524,7 +536,7 @@ ext_event would return an event."""
         and an EV_ERROR or EV_CLOSE event may be queued)."""
         if self.conn.closed:
             return -NET_E_CLOSED
-        n: int = self.conn.try_read(self.rbuf, 0, _CHUNK)
+        n: int = self.conn.try_read(self.rbuf, 0, len(self.rbuf))
         if n == -NET_E_WOULDBLOCK or n == -NET_E_INTR:
             return 0
         if n < 0:

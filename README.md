@@ -1,6 +1,6 @@
 # tigr_websocket
 
-WebSocket (RFC 6455) and permessage-deflate (RFC 7692) for Tigr: a sans-IO frame codec and connection state machine over `list[int]` bytes, a compression codec on top of it, and a socket adapter for clients and servers on `tigr_net` with the HTTP upgrade done by `tigr_http`. Tested on Windows x64 and Linux x64 (WSL Debian). No TLS: `wss://` is refused.
+WebSocket (RFC 6455) and permessage-deflate (RFC 7692) for Tigr: a sans-IO frame codec and connection state machine over `list[int]` bytes, a compression codec on top of it, and a socket adapter for clients and servers on `tigr_net` with the HTTP upgrade done by `tigr_http`. The poll-driven socket adapter uses a 4096-byte per-connection I/O scratch buffer by default (`WsConfig.io_chunk`, clamped to 512..65536) so large idle fleets do not reserve 128 KiB per socket. Tested on Windows x64 and Linux x64 (WSL Debian). No TLS: `wss://` is refused.
 
 ## Install
 
