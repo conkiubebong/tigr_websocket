@@ -141,6 +141,57 @@ def server_accept(method: str, version: str, headers: dict[str, str], supported_
     return r
 
 
+def server_accept_fields(method: str, version: str, upgrade: str, connection: str,
+    ws_version: str, key: str, protocol_header: str, extension_header: str,
+    supported_protocols: list[str], extension: str = "") -> ServerHandshake:
+    """Validate an upgrade from header scalar values without constructing a dict.
+
+    HTTP adapters already store headers in an ordered multi-map.  The ordinary
+    ``server_accept`` API remains useful for sans-IO callers, while socket
+    servers can use this allocation-light path for high fan-out handshakes.
+    """
+    r: ServerHandshake = ServerHandshake()
+    if method != "GET":
+        _reject(r, 405, "WebSocket upgrade requires GET")
+        return r
+    if version != "HTTP/1.1":
+        _reject(r, 400, "WebSocket upgrade requires HTTP/1.1 or later")
+        return r
+    if "websocket" not in header_tokens(upgrade):
+        _reject(r, 400, "missing Upgrade: websocket")
+        return r
+    if "upgrade" not in header_tokens(connection):
+        _reject(r, 400, "missing Connection: Upgrade")
+        return r
+    if ws_version.strip() != "13":
+        _reject(r, 426, "unsupported WebSocket version")
+        return r
+    clean_key: str = key.strip()
+    if len(b64_decode(clean_key)) != 16:
+        _reject(r, 400, "Sec-WebSocket-Key must be 16 bytes in Base64")
+        return r
+    r.key = clean_key
+    r.offered_extensions = extension_header
+    offered: list[str] = []
+    protocol_parts: list[str] = protocol_header.split(",")
+    for part in protocol_parts:
+        if part.strip() != "":
+            offered.append(part.strip())
+    for p in offered:
+        if p in supported_protocols:
+            r.protocol = p
+            break
+    text: str = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept_key(clean_key) + "\r\n"
+    if r.protocol != "":
+        text = text + "Sec-WebSocket-Protocol: " + r.protocol + "\r\n"
+    if extension != "":
+        text = text + "Sec-WebSocket-Extensions: " + extension + "\r\n"
+    r.response = text + "\r\n"
+    r.ok = True
+    r.status = 101
+    return r
+
+
 def client_request(host: str, path: str, key: str, protocols: list[str], extra_headers: dict[str, str]) -> str:
     """Build the client's upgrade request. `host` includes the port when it is not the default."""
     if path == "":

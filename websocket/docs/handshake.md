@@ -2,6 +2,10 @@
 
 These helpers do not parse HTTP: they take the fields your HTTP layer parsed and return a decision plus the text to send. The [socket adapter](sockets.md) does all of this for you with `tigr_http`.
 
+High-fanout HTTP adapters that already have scalar header values can use
+`server_accept_fields` to avoid allocating a temporary header dictionary for
+each upgrade. `server_accept` remains the general dictionary-based API.
+
 ```tigr
 from tigr_websocket import generate_key, server_accept, client_request, client_check_response
 
