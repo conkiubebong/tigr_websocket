@@ -5,7 +5,7 @@
   "domain": "http-web",
   "use_when": "Use it for WebSocket clients or servers; the core is sans-IO and compression and sockets need extra modules.",
   "keywords": ["websocket", "ws", "rfc 6455", "permessage-deflate", "rfc 7692", "frames", "upgrade", "realtime"],
-  "latest": "v0.6.2",
+  "latest": "v0.6.3",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-websocket/releases/download/v0.1.5/tigr-websocket-v0.1.5.zip",
@@ -70,6 +70,17 @@
     "v0.6.2": {
       "url": "https://github.com/conkiubebong/tigr_websocket/releases/download/v0.6.2/tigr_websocket-v0.6.2.zip",
       "sha256": "8349a12392db8a55128b656ab4fab5fec298e74208c1865e70d04b869375d3c5",
+      "date": "2026-12-16",
+      "dependencies": {
+        "tigr_deflate": "v0.3.0",
+        "tigr_http": "v0.4.0",
+        "tigr_net": "v0.3.0",
+        "tigr_task": "v0.2.0"
+      }
+    },
+    "v0.6.3": {
+      "url": "https://github.com/conkiubebong/tigr_websocket/releases/download/v0.6.3/tigr_websocket-v0.6.3.zip",
+      "sha256": "4f0d286345b8112e784ccf5cefe642d1ffb1c1a6db42d3d2da52a8e08d05da33",
       "date": "2026-12-16",
       "dependencies": {
         "tigr_deflate": "v0.3.0",
