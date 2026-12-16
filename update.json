@@ -4,8 +4,17 @@
   "summary": "WebSocket (RFC 6455) and permessage-deflate (RFC 7692): sans-IO frame codec and state machine plus client and server socket adapters on tigr-net.",
   "domain": "http-web",
   "use_when": "Use it for WebSocket clients or servers; the core is sans-IO and compression and sockets need extra modules.",
-  "keywords": ["websocket", "ws", "rfc 6455", "permessage-deflate", "rfc 7692", "frames", "upgrade", "realtime"],
-  "latest": "v0.6.4",
+  "keywords": [
+    "websocket",
+    "ws",
+    "rfc 6455",
+    "permessage-deflate",
+    "rfc 7692",
+    "frames",
+    "upgrade",
+    "realtime"
+  ],
+  "latest": "v0.6.5",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-websocket/releases/download/v0.1.5/tigr-websocket-v0.1.5.zip",
@@ -90,6 +99,19 @@
         "tigr_net": "v0.3.0",
         "tigr_task": "v0.2.0"
       }
+    },
+    "v0.6.5": {
+      "url": "https://github.com/conkiubebong/tigr_websocket/releases/download/v0.6.5/tigr_websocket-v0.6.5.zip",
+      "sha256": "4e7cb73e472c8b5e9c23b7a4a3d531601928b4f904fdcab44fcd91b1f546104d",
+      "date": "2026-12-16",
+      "dependencies": {
+        "tigr_bytesutil": "v0.2.1",
+        "tigr_checksums": "v0.3.1",
+        "tigr_deflate": "v0.3.0",
+        "tigr_http": "v0.4.0",
+        "tigr_net": "v0.3.0",
+        "tigr_task": "v0.2.0"
+      }
     }
   },
   "imports": [
@@ -97,6 +119,7 @@
     "tigr_websocket"
   ],
   "verified_targets": [
-    "windows-x64"
+    "windows-x64",
+    "linux-x64"
   ]
 }
