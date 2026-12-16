@@ -738,6 +738,36 @@ ext_event would return an event."""
         if self.state != ST_FAILED and self.state != ST_CLOSED:
             self._fail(WS_E_ABNORMAL, "aborted")
 
+    def release_resources(self) -> None:
+        """Drop connection-owned queues and parser state before removing this socket.
+
+        Tigr has deterministic ownership, but a long-lived server can retain the
+        last capacity of every per-connection list until the enclosing object is
+        destroyed.  The router removes sockets from a compacting list, so clear
+        all potentially high-water buffers at that boundary.  This is deliberately
+        idempotent and does not touch the descriptor (``abort`` owns that job).
+        """
+        self.outq = []
+        self.inq = []
+        self.ready = []
+        self.rbuf = []
+        self.wbuf = []
+        self.request_headers = Headers()
+        self.response_headers = Headers()
+        self.request_target = ""
+        self.request_path = ""
+        self.protocol = ""
+        self.peer_close_reason = ""
+        self.ws.inbuf = []
+        self.ws.out_box = []
+        self.ws.events = []
+        self.ws.msg_box = []
+        self.ws.fixed_mask = []
+        self.ws.pool = []
+        self.pmd = None
+        self.sess = None
+        self.ccon = None
+
     # ---- server handshake --------------------------------------------------
 
     def _server_step(self, data: list[int]) -> None:
