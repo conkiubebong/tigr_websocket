@@ -37,7 +37,7 @@ main()
 |---|---|---|
 | `tigr_websocket` | connection state machine, frames, UTF-8, handshake, extension negotiation, the v0.1 API | [Core](websocket/docs/core.md), [Handshake](websocket/docs/handshake.md), [v0.1 API](websocket/docs/legacy.md) |
 | `websocket` | the same API under the main name (not in v0.5.0; comes with the next release) | [Getting started](websocket/docs/getting-started.md) |
-| `tigr_websocket.netio` | client and server on sockets, blocking or poll-driven | [Sockets](websocket/docs/sockets.md) |
+| `tigr_websocket.netio` | client and server on sockets, blocking or poll-driven; `WsServerSocket` is the low-memory adapter for connections whose HTTP upgrade is already complete | [Sockets](websocket/docs/sockets.md) |
 | `tigr_websocket.permessage_deflate` | message compression | [Compression](websocket/docs/compression.md) |
 | `tigr_websocket.task_io` | adapter for the `tigr_task` scheduler | [Tasks](websocket/docs/tasks.md) |
 

@@ -208,7 +208,7 @@ class WsSocket:
     fin_sent: bool
     drain_deadline: int
 
-    def __init__(self, conn: Conn, role: int, cfg: WsConfig) -> None:
+    def __init__(self, conn: Conn, role: int, cfg: WsConfig, server_ready: bool = False) -> None:
         self.fin_sent = False
         self.drain_deadline = -1
         self.peer_close_code = 0
@@ -216,7 +216,7 @@ class WsSocket:
         self.conn = conn
         self.role = role
         self.cfg = cfg
-        self.state = ST_HANDSHAKE
+        self.state = ST_OPEN if server_ready and role == ROLE_SERVER else ST_HANDSHAKE
         self.err = 0
         self.err_text = ""
         self.protocol = ""
@@ -226,8 +226,15 @@ class WsSocket:
         self.request_headers = Headers()
         self.request_path = ""
         self.response_headers = Headers()
-        self.sess = PullSession(Limits())
-        self.ccon = ClientConn(Limits())
+        # A server that has already completed HTTP upgrade does not need the
+        # HTTP parser/connector. Keep these fields nullable for ABI/API
+        # compatibility; the handshake paths are unreachable in server_ready.
+        if server_ready:
+            self.sess = None
+            self.ccon = None
+        else:
+            self.sess = PullSession(Limits())
+            self.ccon = ClientConn(Limits())
         self.key = ""
         self.outq = []
         self.outpos = 0
@@ -249,7 +256,10 @@ class WsSocket:
         self.hs_deadline = deadline_after(self.cfg.handshake_timeout_ms)
         self.bytes_read = 0
         self.bytes_written = 0
-        self.pmd = Pmd(role, 1, 32, False, False)
+        if not server_ready or self.cfg.pmd.enabled:
+            self.pmd = Pmd(role, 1, 32, False, False)
+        else:
+            self.pmd = None
         if role == ROLE_CLIENT:
             self.ws = ws_client(self.cfg.entropy)
             if len(self.cfg.entropy) == 0:
@@ -904,6 +914,21 @@ def ws_server_socket(conn: Conn, cfg: WsConfig) -> WsSocket:
     c: Conn = _adopt(conn)
     cf: WsConfig = cfg.copy()
     return WsSocket(c, ROLE_SERVER, cf)
+
+
+def WsServerSocket(conn: Conn, cfg: WsConfig) -> WsSocket:
+    """Wrap an already-upgraded server connection with the low-memory adapter.
+
+    Unlike ``ws_server_socket`` this entry point starts in ``ST_OPEN`` and does
+    not retain the HTTP PullSession, ClientConn, or permessage-deflate state.
+    The caller must have completed the HTTP Upgrade and must pass the raw TCP
+    connection after consuming the upgrade bytes.  The returned object keeps
+    the complete WsSocket poll/queue API, so existing server loops need only
+    change their constructor call.
+    """
+    c: Conn = _adopt(conn)
+    cf: WsConfig = cfg.copy()
+    return WsSocket(c, ROLE_SERVER, cf, True)
 
 
 def ws_client_socket(conn: Conn, host: str, path: str, cfg: WsConfig) -> WsSocket:
