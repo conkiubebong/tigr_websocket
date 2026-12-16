@@ -768,6 +768,50 @@ ext_event would return an event."""
         self.sess = None
         self.ccon = None
 
+    def recycle_server(self, conn: Conn, cfg: WsConfig) -> None:
+        """Reuse this server object for a new already-upgraded connection.
+
+        The poll-driven router keeps a bounded pool of closed sockets. Reusing
+        the object and its 512-byte I/O arrays prevents reconnect storms from
+        growing the native allocator's high-water mark.
+        """
+        self.conn = _adopt(conn)
+        self.cfg = cfg
+        self.role = ROLE_SERVER
+        self.state = ST_OPEN
+        self.err = 0
+        self.err_text = ""
+        self.protocol = ""
+        self.compressed = False
+        self.request_target = ""
+        self.request_path = ""
+        self.outpos = 0
+        self.eof = False
+        self.fail_after_flush = False
+        self.ping_open = False
+        self.hs_deadline = deadline_after(self.cfg.handshake_timeout_ms)
+        self.bytes_read = 0
+        self.bytes_written = 0
+        self.peer_close_code = 0
+        self.peer_close_reason = ""
+        self.fin_sent = False
+        self.drain_deadline = -1
+        self.pmd = None
+        self.sess = None
+        self.ccon = None
+        self.ws.role = ROLE_SERVER
+        self.ws.inpos = 0
+        self.ws.msg_op = 0
+        self.ws.send_op = 0
+        self.ws.sent_close = False
+        self.ws.recv_close = False
+        self.ws.dead = False
+        self.ws.rsv1_ok = False
+        self.ws.msg_comp = False
+        self.ws.max_frame = self.cfg.max_frame
+        self.ws.max_message = self.cfg.max_message
+        self.ws.max_send_frame = self.cfg.max_send_frame
+
     # ---- server handshake --------------------------------------------------
 
     def _server_step(self, data: list[int]) -> None:
