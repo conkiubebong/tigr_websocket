@@ -750,8 +750,9 @@ ext_event would return an event."""
         self.outq = []
         self.inq = []
         self.ready = []
-        self.rbuf = []
-        self.wbuf = []
+        # Keep the fixed I/O scratch arrays. recycle_server() immediately
+        # reuses them for the next socket; replacing them with empty lists
+        # leaves a zero-length read buffer and silently skips input.
         self.request_headers = Headers()
         self.response_headers = Headers()
         self.request_target = ""
