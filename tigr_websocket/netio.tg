@@ -747,30 +747,23 @@ ext_event would return an event."""
         all potentially high-water buffers at that boundary.  This is deliberately
         idempotent and does not touch the descriptor (``abort`` owns that job).
         """
-        # Clear in place.  The current ownership lowering intentionally does
-        # not release a moved field merely because it is assigned a fresh
-        # empty list; replacing these fields on every reconnect therefore
-        # leaked the old list allocation.  In-place clear also preserves the
-        # bounded capacities for reuse.
-        self.outq.clear()
-        self.inq.clear()
-        self.ready.clear()
-        self.request_headers.names.clear()
-        self.request_headers.keys.clear()
-        self.request_headers.values.clear()
-        self.response_headers.names.clear()
-        self.response_headers.keys.clear()
-        self.response_headers.values.clear()
+        self.outq = []
+        self.inq = []
+        self.ready = []
+        self.rbuf = []
+        self.wbuf = []
+        self.request_headers = Headers()
+        self.response_headers = Headers()
         self.request_target = ""
         self.request_path = ""
         self.protocol = ""
         self.peer_close_reason = ""
-        self.ws.inbuf.clear()
-        self.ws.out_box.clear()
-        self.ws.events.clear()
-        self.ws.msg_box.clear()
-        self.ws.fixed_mask.clear()
-        self.ws.pool.clear()
+        self.ws.inbuf = []
+        self.ws.out_box = []
+        self.ws.events = []
+        self.ws.msg_box = []
+        self.ws.fixed_mask = []
+        self.ws.pool = []
         self.pmd = None
         self.sess = None
         self.ccon = None
