@@ -154,7 +154,7 @@
     },
     "v0.6.9": {
       "url": "https://github.com/conkiubebong/tigr_websocket/releases/download/v0.6.9/tigr_websocket-v0.6.9.zip",
-      "sha256": "PENDING",
+      "sha256": "03ef238aabeef4eb98e33564ab018031a87b0685a2837d12d4a95d1bef8ac5cb",
       "date": "2026-12-17",
       "dependencies": {
         "tigr_bytesutil": "v0.2.1",
