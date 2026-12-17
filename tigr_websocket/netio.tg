@@ -775,7 +775,20 @@ ext_event would return an event."""
         the object and its 512-byte I/O arrays prevents reconnect storms from
         growing the native allocator's high-water mark.
         """
-        self.conn = _adopt(conn)
+        # Reuse the already-owned Conn wrapper. Creating a fresh Conn on every
+        # reconnect leaves the native allocator with one short-lived object
+        # per socket per wave; at 10k repeat waves that looks like a leak even
+        # though the descriptors are closed. Transfer only the scalar socket
+        # state and invalidate the detached hand-off object.
+        self.conn.fd = conn.fd
+        self.conn.err = conn.err
+        self.conn.closed = conn.closed
+        self.conn.rdl = conn.rdl
+        self.conn.wdl = conn.wdl
+        self.conn.count = conn.count
+        self.conn.connecting = conn.connecting
+        conn.fd = -1
+        conn.closed = True
         self.cfg = cfg
         self.role = ROLE_SERVER
         self.state = ST_OPEN
