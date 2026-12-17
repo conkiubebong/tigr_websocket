@@ -747,24 +747,54 @@ ext_event would return an event."""
         all potentially high-water buffers at that boundary.  This is deliberately
         idempotent and does not touch the descriptor (``abort`` owns that job).
         """
-        self.outq = []
-        self.inq = []
-        self.ready = []
+        while len(self.outq) > 0:
+            self.outq.pop()
+        while len(self.inq) > 0:
+            dropped_in: WsEvent = self.inq.pop()
+            del dropped_in
+        while len(self.ready) > 0:
+            dropped_ready: WsEvent = self.ready.pop()
+            del dropped_ready
         # Keep the fixed I/O scratch arrays. recycle_server() immediately
         # reuses them for the next socket; replacing them with empty lists
         # leaves a zero-length read buffer and silently skips input.
-        self.request_headers = Headers()
-        self.response_headers = Headers()
+        while len(self.request_headers.names) > 0:
+            dropped_name: str = self.request_headers.names.pop()
+            del dropped_name
+        while len(self.request_headers.keys) > 0:
+            dropped_key: str = self.request_headers.keys.pop()
+            del dropped_key
+        while len(self.request_headers.values) > 0:
+            dropped_value: str = self.request_headers.values.pop()
+            del dropped_value
+        while len(self.response_headers.names) > 0:
+            dropped_response_name: str = self.response_headers.names.pop()
+            del dropped_response_name
+        while len(self.response_headers.keys) > 0:
+            dropped_response_key: str = self.response_headers.keys.pop()
+            del dropped_response_key
+        while len(self.response_headers.values) > 0:
+            dropped_response_value: str = self.response_headers.values.pop()
+            del dropped_response_value
         self.request_target = ""
         self.request_path = ""
         self.protocol = ""
         self.peer_close_reason = ""
-        self.ws.inbuf = []
-        self.ws.out_box = []
-        self.ws.events = []
-        self.ws.msg_box = []
-        self.ws.fixed_mask = []
-        self.ws.pool = []
+        while len(self.ws.inbuf) > 0:
+            self.ws.inbuf.pop()
+        while len(self.ws.out_box) > 0:
+            dropped_out: list[int] = self.ws.out_box.pop()
+            del dropped_out
+        while len(self.ws.events) > 0:
+            dropped_event: WsEvent = self.ws.events.pop()
+            del dropped_event
+        while len(self.ws.msg_box) > 0:
+            dropped_msg: list[int] = self.ws.msg_box.pop()
+            del dropped_msg
+        while len(self.ws.fixed_mask) > 0:
+            self.ws.fixed_mask.pop()
+        while len(self.ws.pool) > 0:
+            self.ws.pool.pop()
         self.pmd = None
         self.sess = None
         self.ccon = None
