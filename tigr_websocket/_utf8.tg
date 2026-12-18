@@ -9,6 +9,9 @@ class Utf8State:
     hi: int
 
     def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> None:
         self.need = 0
         self.lo = 128
         self.hi = 191

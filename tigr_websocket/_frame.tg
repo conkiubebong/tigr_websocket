@@ -55,16 +55,24 @@ def _set_error(h: FrameHeader, why: str) -> None:
     h.error = why
 
 
-def decode_header(buf: list[int], pos: int, end: int) -> FrameHeader:
+def decode_header_into(buf: list[int], pos: int, end: int, h: FrameHeader) -> None:
     """Parse the header at buf[pos:end].
 
     Checks: reserved opcodes, fragmented or oversized control frames, a 64-bit length
     with the top bit set. Reserved bits are reported in `rsv` for the caller to judge
     (extensions may own them).
     """
-    h: FrameHeader = FrameHeader()
+    h.status = HDR_INCOMPLETE
+    h.error = ""
+    h.fin = False
+    h.rsv = 0
+    h.opcode = 0
+    h.masked = False
+    h.length = 0
+    h.mask.clear()
+    h.header_len = 0
     if end - pos < 2:
-        return h
+        return
     b0: int = buf[pos]
     b1: int = buf[pos + 1]
     h.fin = (b0 & 128) != 0
@@ -74,19 +82,19 @@ def decode_header(buf: list[int], pos: int, end: int) -> FrameHeader:
     n: int = b1 & 127
     if (h.opcode >= 3 and h.opcode <= 7) or h.opcode >= 11:
         _set_error(h, "reserved opcode")
-        return h
+        return
     at: int = pos + 2
     if n == 126:
         if end - at < 2:
-            return h
+            return
         n = (buf[at] << 8) | buf[at + 1]
         at += 2
     elif n == 127:
         if end - at < 8:
-            return h
+            return
         if (buf[at] & 128) != 0:
             _set_error(h, "payload length has the top bit set")
-            return h
+            return
         n = 0
         j: int = 0
         while j < 8:
@@ -96,19 +104,26 @@ def decode_header(buf: list[int], pos: int, end: int) -> FrameHeader:
     if h.opcode >= 8:
         if not h.fin:
             _set_error(h, "fragmented control frame")
-            return h
+            return
         if n > 125:
             _set_error(h, "control frame payload longer than 125 bytes")
-            return h
+            return
     if h.masked:
         if end - at < 4:
-            return h
-        h.mask = [buf[at], buf[at + 1], buf[at + 2], buf[at + 3]]
+            return
+        for i in range(4):
+            h.mask.append(buf[at + i])
         at += 4
     h.length = n
     h.header_len = at - pos
     h.status = HDR_OK
-    return h
+
+
+def decode_header(buf: list[int], pos: int, end: int) -> FrameHeader:
+    """Parse the header into a new FrameHeader."""
+    header = FrameHeader()
+    decode_header_into(buf, pos, end, header)
+    return header
 
 
 def _mask_into(out: list[int], at: int, data: list[int], start: int, end: int, key: list[int]) -> None:

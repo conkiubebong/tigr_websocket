@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The receive loop reuses frame-header and UTF-8 decoding state for the lifetime of a connection.
+
 - New import `websocket`: the same names as `tigr_websocket`.
 
 ## v0.3.0

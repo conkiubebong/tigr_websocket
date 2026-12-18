@@ -3,7 +3,7 @@ bytes to send out. It never touches a socket, a clock or an operating-system RNG
 
 from ._frame import (
     unmask_in_place, FrameHeader, HDR_INCOMPLETE, HDR_ERROR, OP_CONTINUATION, OP_TEXT, OP_BINARY, OP_CLOSE, OP_PING, OP_PONG,
-    decode_header, encode_frame, mask_bytes, valid_close_code,
+    decode_header_into, encode_frame, mask_bytes, valid_close_code,
 )
 from ._utf8 import Utf8State, utf8_decode, utf8_encode
 
@@ -72,6 +72,7 @@ class WsConn:
     events: list[WsEvent]
     msg_op: int
     msg_box: list[list[int]]
+    header: FrameHeader
     msg_utf8: Utf8State
     send_op: int
     send_utf8: Utf8State
@@ -101,6 +102,7 @@ class WsConn:
         self.events = []
         self.msg_op = 0
         self.msg_box = []
+        self.header = FrameHeader()
         self.msg_utf8 = Utf8State()
         self.send_op = 0
         self.send_utf8 = Utf8State()
@@ -188,7 +190,8 @@ class WsConn:
     def _process(self) -> None:
         while not self.dead and not self.recv_close:
             end: int = len(self.inbuf)
-            h: FrameHeader = decode_header(self.inbuf, self.inpos, end)
+            h: FrameHeader = self.header
+            decode_header_into(self.inbuf, self.inpos, end, h)
             if h.status == HDR_INCOMPLETE:
                 break
             if h.status == HDR_ERROR:
@@ -320,7 +323,7 @@ class WsConn:
         self.events.append(done)
         self.msg_op = 0
         self.msg_comp = False
-        self.msg_utf8 = Utf8State()
+        self.msg_utf8.reset()
 
     def _on_close(self, payload: list[int]) -> None:
         n: int = len(payload)

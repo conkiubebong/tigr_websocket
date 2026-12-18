@@ -2,6 +2,7 @@
 #   daomai run --path . tests/test_conn.tg
 import sys
 from tigr_websocket import *
+from tigr_websocket._frame import decode_header_into, FrameHeader, HDR_OK, HDR_ERROR, HDR_INCOMPLETE
 
 failures: list[str] = []
 checks: list[int] = [0]
@@ -233,8 +234,22 @@ def legacy() -> None:
     expect("legacy reject unmasked", parse_frame(wire).opcode == -1)
 
 
+def reused_header() -> None:
+    header = FrameHeader()
+    masked: list[int] = [0x81, 0x81, 1, 2, 3, 4]
+    decode_header_into(masked, 0, len(masked), header)
+    expect("reused header reads mask", header.status == HDR_OK and header.masked and header.mask[3] == 4)
+    decode_header_into([0x83, 0], 0, 2, header)
+    expect("reused header flags invalid opcode", header.status == HDR_ERROR and header.error != "")
+    decode_header_into([0x81], 0, 1, header)
+    expect("incomplete header clears prior result", header.status == HDR_INCOMPLETE and header.error == "" and not header.masked and len(header.mask) == 0 and header.length == 0)
+    decode_header_into([0x81, 1], 0, 2, header)
+    expect("fresh unmasked result", header.status == HDR_OK and header.fin and not header.masked and len(header.mask) == 0 and header.length == 1)
+
+
 def main() -> int:
     rfc_examples()
+    reused_header()
     utf8_tests()
     roundtrip()
     large_messages()
