@@ -13,9 +13,13 @@ WS_GUID: str = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 def accept_key(sec_websocket_key: str) -> str:
     """The Sec-WebSocket-Accept value for a client key (RFC 6455 section 1.3)."""
     data: list[int] = []
-    for ch in sec_websocket_key + WS_GUID:
+    material: str = sec_websocket_key + WS_GUID
+    for ch in material:
         data.append(ord(ch) & 255)
-    return b64_encode(sha1(data))
+    digest: list[int] = sha1(data)
+    value: str = b64_encode(digest)
+    del digest
+    return value
 
 
 def generate_key(random16: list[int]) -> str:
@@ -53,6 +57,11 @@ def header_tokens(value: str) -> list[str]:
         if t != "":
             out.append(t)
     return out
+
+
+def _header_has_token(value: str, token: str) -> bool:
+    tokens: list[str] = header_tokens(value)
+    return token in tokens
 
 
 class ServerHandshake:
@@ -106,10 +115,10 @@ def server_accept(method: str, version: str, headers: dict[str, str], supported_
     if version != "HTTP/1.1":
         _reject(r, 400, "WebSocket upgrade requires HTTP/1.1 or later")
         return r
-    if "websocket" not in header_tokens(header_get(headers, "upgrade")):
+    if not _header_has_token(header_get(headers, "upgrade"), "websocket"):
         _reject(r, 400, "missing Upgrade: websocket")
         return r
-    if "upgrade" not in header_tokens(header_get(headers, "connection")):
+    if not _header_has_token(header_get(headers, "connection"), "upgrade"):
         _reject(r, 400, "missing Connection: Upgrade")
         return r
     if header_get(headers, "sec-websocket-version").strip() != "13":
@@ -157,10 +166,10 @@ def server_accept_fields(method: str, version: str, upgrade: str, connection: st
     if version != "HTTP/1.1":
         _reject(r, 400, "WebSocket upgrade requires HTTP/1.1 or later")
         return r
-    if "websocket" not in header_tokens(upgrade):
+    if not _header_has_token(upgrade, "websocket"):
         _reject(r, 400, "missing Upgrade: websocket")
         return r
-    if "upgrade" not in header_tokens(connection):
+    if not _header_has_token(connection, "upgrade"):
         _reject(r, 400, "missing Connection: Upgrade")
         return r
     if ws_version.strip() != "13":
@@ -232,21 +241,30 @@ def client_check_response(status: int, headers: dict[str, str], key: str, reques
 def client_check_upgrade(status: int, headers: dict[str, str], key: str, requested_protocols: list[str]) -> ClientHandshake:
     """Like `client_check_response` but leaves the server's Sec-WebSocket-Extensions value in
     `extensions` (trimmed, "" when absent) for the caller to validate (`pmd_client_accept`)."""
+    return client_check_upgrade_fields(
+        status, header_get(headers, "upgrade"), header_get(headers, "connection"),
+        header_get(headers, "sec-websocket-accept"), header_get(headers, "sec-websocket-extensions"),
+        header_get(headers, "sec-websocket-protocol"), key, requested_protocols,
+    )
+
+
+def client_check_upgrade_fields(status: int, upgrade: str, connection: str, accept: str, extensions: str, protocol: str, key: str, requested_protocols: list[str]) -> ClientHandshake:
+    """Validate the already-extracted HTTP response fields."""
     r: ClientHandshake = ClientHandshake()
     if status != 101:
         r.error = "expected status 101"
         return r
-    if "websocket" not in header_tokens(header_get(headers, "upgrade")):
+    if not _header_has_token(upgrade, "websocket"):
         r.error = "missing Upgrade: websocket"
         return r
-    if "upgrade" not in header_tokens(header_get(headers, "connection")):
+    if not _header_has_token(connection, "upgrade"):
         r.error = "missing Connection: Upgrade"
         return r
-    if header_get(headers, "sec-websocket-accept").strip() != accept_key(key):
+    if accept.strip() != accept_key(key):
         r.error = "Sec-WebSocket-Accept does not match the key"
         return r
-    r.extensions = header_get(headers, "sec-websocket-extensions").strip()
-    proto: str = header_get(headers, "sec-websocket-protocol").strip()
+    r.extensions = extensions.strip()
+    proto: str = protocol.strip()
     if proto != "":
         if proto not in requested_protocols:
             r.error = "server selected a subprotocol that was not requested"

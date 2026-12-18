@@ -55,6 +55,27 @@ main()
 
 `recv(timeout_ms)` returns the next event, `recv_message` skips ping and pong. `send_text`, `send_binary`, `send_message`, `send_ping`, `send_fragment` and `flush` block until everything is written (within `write_timeout_ms`).
 
+## Reconnect a client
+
+Keep the `WsSocket` from the initial call to `ws_connect` and call
+`ws.reconnect_client(url)` for later connections. The call closes the old
+connection, discards its unread events and pending writes, and uses the
+socket's configuration and I/O scratch buffers for a fresh upgrade. Drain
+any old events you need before reconnecting. After connecting, check both
+`is_open()` and `has_event()`: the upgrade can already have delivered a
+message followed by a close.
+
+Use `ws.reconnect_client_addr(addr, host, path, opts)` when the application
+already has a `tigr_net.SockAddr` and reusable `SockOpts`. Pass the authority
+for the HTTP Host header as `host`, with its port where required. To drive
+the handshake in a poller instead, call `ws.recycle_client(conn, host, path)`
+with an already-dialed connection. Remove the old poll registration before
+replacement and register the new socket after it.
+
+The optional `ws-reconnect-http-reset` build feature requires a
+`tigr_http` version that provides `ClientConn.reset_transport()`. That
+feature also retains the HTTP response parser across client reconnects.
+
 ## Many connections on one thread
 
 `ws_server_socket` does no I/O. Drive each socket from a `tigr_net.Poller`; the handshake runs inside `on_readable` and `on_writable`, so a slow client does not stall the loop. This echo server runs until killed:

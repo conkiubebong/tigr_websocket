@@ -32,6 +32,7 @@ each poller timeout) to send keep-alive pings and detect a dead peer.
 """
 
 from tigr_net import Conn, Listener, dial, listen, now_ms, deadline_after, remaining_ms, err_name, wait_fd
+from tigr_net import SockAddr, SockOpts, dial_sockaddr_opts
 from tigr_net import READABLE, WRITABLE, EV_READ, EV_WRITE
 from tigr_net import NET_E_WOULDBLOCK, NET_E_TIMEOUT, NET_E_EOF, NET_E_CLOSED, NET_E_UNSUPPORTED, NET_E_BADADDR, NET_E_INVAL, NET_E_INTR
 from tigr_http.conn import ClientConn, Event, EV_HEAD, EV_ERROR as HTTP_EV_ERROR, EV_NEED_DATA, EV_CLOSED, EV_INFO, PH_UPGRADED
@@ -43,7 +44,7 @@ from ._conn import (
     EV_PING, EV_PONG, EV_ERROR, CLOSE_NORMAL, CLOSE_GOING_AWAY, CLOSE_PROTOCOL, CLOSE_POLICY,
 )
 from ._ext import PmdConfig, PmdParams, pmd_server_negotiate, pmd_client_offer, pmd_client_accept
-from ._handshake import ServerHandshake, ClientHandshake, server_accept, client_check_upgrade, accept_key, generate_key
+from ._handshake import ServerHandshake, ClientHandshake, server_accept, client_check_upgrade_fields, accept_key, generate_key
 from ._utf8 import utf8_encode
 from ._frame import zeros
 from .permessage_deflate import Pmd, pmd_new, pmd_attach
@@ -747,6 +748,9 @@ ext_event would return an event."""
         all potentially high-water buffers at that boundary.  This is deliberately
         idempotent and does not touch the descriptor (``abort`` owns that job).
         """
+        self._release_resources(False)
+
+    def _release_resources(self, keep_client_parser: bool) -> None:
         while len(self.outq) > 0:
             self.outq.pop()
         while len(self.inq) > 0:
@@ -797,7 +801,8 @@ ext_event would return an event."""
             self.ws.pool.pop()
         self.pmd = None
         self.sess = None
-        self.ccon = None
+        if not keep_client_parser:
+            self.ccon = None
 
     def recycle_server(self, conn: Conn, cfg: WsConfig) -> None:
         """Reuse this server object for a new already-upgraded connection.
@@ -806,6 +811,11 @@ ext_event would return an event."""
         the object and its 512-byte I/O arrays prevents reconnect storms from
         growing the native allocator's high-water mark.
         """
+        self.cfg = cfg
+        self.ccon = None
+        self._reset_socket(conn, ROLE_SERVER, ST_OPEN)
+
+    def _reset_socket(self, conn: Conn, role: int, state: int) -> None:
         # Reuse the already-owned Conn wrapper. Creating a fresh Conn on every
         # reconnect leaves the native allocator with one short-lived object
         # per socket per wave; at 10k repeat waves that looks like a leak even
@@ -820,19 +830,22 @@ ext_event would return an event."""
         self.conn.connecting = conn.connecting
         conn.fd = -1
         conn.closed = True
-        self.cfg = cfg
-        self.role = ROLE_SERVER
-        self.state = ST_OPEN
+        self.role = role
+        self.state = state
         self.err = 0
         self.err_text = ""
         self.protocol = ""
         self.compressed = False
+        self.request_method = ""
         self.request_target = ""
         self.request_path = ""
+        self.key = ""
         self.outpos = 0
         self.eof = False
         self.fail_after_flush = False
         self.ping_open = False
+        self.last_rx = now_ms()
+        self.last_ping = self.last_rx
         self.hs_deadline = deadline_after(self.cfg.handshake_timeout_ms)
         self.bytes_read = 0
         self.bytes_written = 0
@@ -842,8 +855,7 @@ ext_event would return an event."""
         self.drain_deadline = -1
         self.pmd = None
         self.sess = None
-        self.ccon = None
-        self.ws.role = ROLE_SERVER
+        self.ws.role = role
         self.ws.inpos = 0
         self.ws.msg_op = 0
         self.ws.send_op = 0
@@ -852,9 +864,67 @@ ext_event would return an event."""
         self.ws.dead = False
         self.ws.rsv1_ok = False
         self.ws.msg_comp = False
+        self.ws.msg_utf8.reset()
+        self.ws.send_utf8.reset()
         self.ws.max_frame = self.cfg.max_frame
         self.ws.max_message = self.cfg.max_message
         self.ws.max_send_frame = self.cfg.max_send_frame
+
+    def reconnect_client(self, url: str) -> None:
+        """Replace the connection with a blocking client handshake using the
+        socket's existing configuration and I/O buffers. As with `ws_connect`,
+        check `is_open()`, `err` and any queued events after the call.
+        This discards the old connection's unread events."""
+        u: UrlParts = parse_ws_url(url)
+        if not u.ok or u.secure:
+            self.abort()
+            self.release_resources()
+            self.state = ST_HANDSHAKE
+            if u.secure:
+                self._fail(-NET_E_UNSUPPORTED, "wss:// needs TLS, which this module does not provide")
+            else:
+                self._fail(-NET_E_BADADDR, "bad WebSocket URL")
+            return
+        c: Conn = _dial_ws(u, self.cfg.handshake_timeout_ms)
+        self.recycle_client(c, u.authority, u.path)
+        _finish_handshake(self)
+
+    def reconnect_client_addr(self, addr: SockAddr, host: str, path: str, opts: SockOpts) -> None:
+        """Blocking client reconnect with an already resolved TCP address.
+        Host is the HTTP authority, including its port when required."""
+        c: Conn = dial_sockaddr_opts(addr, self.cfg.handshake_timeout_ms, opts)
+        self.recycle_client(c, host, path)
+        _finish_handshake(self)
+
+    def recycle_client(self, c: Conn, host: str, path: str) -> None:
+        """Replace the connection, take ownership of `c` and queue a client
+        upgrade. Drive readiness as for `ws_client_socket`. Unread events
+        and writes from the previous connection are discarded."""
+        self.abort()
+#if feature("ws-reconnect-http-reset")
+        self._release_resources(True)
+#else
+        self.release_resources()
+#endif
+        self._reset_socket(c, ROLE_CLIENT, ST_HANDSHAKE)
+        if self.conn.err < 0:
+            code: int = self.conn.err
+            self._fail(code, "dial failed: " + err_name(code))
+            return
+        if len(self.cfg.entropy) == 0:
+            self.ws.add_entropy(_clock_entropy(self.conn))
+        else:
+            self.ws.add_entropy(self.cfg.entropy)
+        self.ws.auto_pong = True
+#if feature("ws-reconnect-http-reset")
+        if self.ccon is None:
+            self.ccon = ClientConn(Limits())
+        else:
+            self.ccon.reset_transport()
+#else
+        self.ccon = ClientConn(Limits())
+#endif
+        self._client_start(host, "/" if path == "" else path)
 
     # ---- server handshake --------------------------------------------------
 
@@ -972,17 +1042,18 @@ ext_event would return an event."""
                 self._fail(WS_E_HANDSHAKE, "bad handshake response: " + e.error)
                 return
             if k == EV_HEAD:
-                status: int = e.response.status
-                hd: Headers = e.response.headers.copy()
-                self._client_decide(status, hd)
+                self._client_decide(e.response.status, e.response.headers)
                 return
             return
 
     def _client_decide(self, status: int, headers: Headers) -> None:
         hcopy: Headers = headers.copy()
         self.response_headers = hcopy
-        table: dict[str, str] = headers.to_dict()
-        hs: ClientHandshake = client_check_upgrade(status, table, self.key, self.cfg.protocols)
+        hs: ClientHandshake = client_check_upgrade_fields(
+            status, headers.joined("upgrade"), headers.joined("connection"),
+            headers.joined("sec-websocket-accept"), headers.joined("sec-websocket-extensions"),
+            headers.joined("sec-websocket-protocol"), self.key, self.cfg.protocols,
+        )
         if not hs.ok:
             self._fail(WS_E_HANDSHAKE, "handshake refused: status " + str(status) + ": " + hs.error)
             return
@@ -1014,7 +1085,9 @@ def _adopt(conn: Conn) -> Conn:
 def _clock_entropy(conn: Conn) -> list[int]:
     """Weak seed material when the caller supplies no entropy: the clock and the local port."""
     t: int = now_ms()
-    p: int = conn.local_addr().port
+    local: SockAddr = conn.local_addr()
+    p: int = local.port
+    del local
     f: int = conn.fd
     out: list[int] = []
     i: int = 0
@@ -1187,6 +1260,13 @@ def parse_ws_url(url: str) -> UrlParts:
     return u
 
 
+def _dial_ws(u: UrlParts, timeout_ms: int) -> Conn:
+    target: str = u.host
+    if (not target.startswith("[")) and target.find(":") >= 0:
+        target = "[" + target + "]"
+    return dial(target + ":" + str(u.port), timeout_ms)
+
+
 def ws_connect(url: str, cfg: WsConfig) -> WsSocket:
     """Blocking client: dial `url` (`ws://host[:port][/path]`; `wss://` needs TLS and is refused with
     `-NET_E_UNSUPPORTED`), run the opening handshake within `cfg.handshake_timeout_ms` and return the socket
@@ -1202,10 +1282,7 @@ def ws_connect(url: str, cfg: WsConfig) -> WsSocket:
         sec: WsSocket = WsSocket(Conn(-1, -NET_E_UNSUPPORTED), ROLE_CLIENT, cf2)
         sec._fail(-NET_E_UNSUPPORTED, "wss:// needs TLS, which this module does not provide")
         return sec
-    target: str = u.host
-    if (not target.startswith("[")) and target.find(":") >= 0:
-        target = "[" + target + "]"
-    c: Conn = dial(target + ":" + str(u.port), cfg.handshake_timeout_ms)
+    c: Conn = _dial_ws(u, cfg.handshake_timeout_ms)
     if c.err < 0:
         code: int = c.err
         cf3: WsConfig = cfg.copy()
