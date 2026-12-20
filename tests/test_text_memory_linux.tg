@@ -1,0 +1,116 @@
+"""Native Linux regression for repeated socket-adapter text messages."""
+
+import sys
+import mem
+from tigr_net import Conn, Listener, dial, listen, now_ms
+from tigr_websocket import EV_CLOSE, EV_ERROR, EV_PONG, EV_TEXT, WsEvent
+from tigr_websocket.netio import ST_FAILED, ST_HANDSHAKE, ST_OPEN, WsConfig, WsSocket, ws_client_socket, ws_server_socket
+
+
+ROUNDS_PER_PASS: int = 10000
+
+
+@extern("C", dll="libc.so.6", name="getrusage")
+def os_getrusage(who: i32, usage: int) -> i32:
+    pass
+
+
+@extern("C", dll="libc.so.6", name="calloc")
+def os_calloc(count: int, size: int) -> int:
+    pass
+
+
+@extern("C", dll="libc.so.6", name="free")
+def os_free(pointer: int) -> None:
+    pass
+
+
+def peak_rss_kib() -> int:
+    # Linux x64 rusage starts with two 16-byte timevals, then ru_maxrss.
+    usage: int = os_calloc(1, 144)
+    assert usage != 0
+    try:
+        assert os_getrusage(i32(0), usage) == i32(0)
+        return mem.read_i64(usage + 32)
+    finally:
+        os_free(usage)
+
+
+def transfer(client: WsSocket, server: WsSocket) -> None:
+    client.on_writable()
+    server.on_readable()
+    server.on_writable()
+    client.on_readable()
+    assert client.state != ST_FAILED and server.state != ST_FAILED
+
+
+def text_round(client: WsSocket, server: WsSocket, sequence: int) -> None:
+    message: str = "text-memory-" + str(sequence)
+    ping: list[int] = [sequence & 255, (sequence >> 8) & 255]
+    assert client.queue_ping(ping)
+    assert client.queue_text(message)
+    deadline: int = now_ms() + 1000
+    echoed: bool = False
+    pong: bool = False
+    while not echoed or not pong:
+        assert now_ms() < deadline
+        transfer(client, server)
+        while server.has_event():
+            event: WsEvent = server.next_event()
+            assert event.kind != EV_CLOSE and event.kind != EV_ERROR
+            if event.kind == EV_TEXT:
+                assert event.text == message
+                assert server.queue_text(event.text)
+        while client.has_event():
+            reply: WsEvent = client.next_event()
+            assert reply.kind != EV_CLOSE and reply.kind != EV_ERROR
+            if reply.kind == EV_TEXT:
+                assert not echoed and reply.text == message
+                echoed = True
+            elif reply.kind == EV_PONG:
+                assert not pong and reply.data == ping
+                pong = True
+
+
+def main() -> int:
+    listener: Listener = listen("127.0.0.1:0", 8)
+    assert listener.err == 0
+    port: int = listener.addr().port
+    c: Conn = dial("127.0.0.1:" + str(port), 1000)
+    s: Conn = listener.accept()
+    assert c.err == 0 and s.err == 0
+    config: WsConfig = WsConfig()
+    config.path = "/text-memory"
+    config.io_chunk = 512
+    client: WsSocket = ws_client_socket(c, "localhost", config.path, config)
+    server: WsSocket = ws_server_socket(s, config)
+    try:
+        deadline: int = now_ms() + 1000
+        while client.state == ST_HANDSHAKE or server.state == ST_HANDSHAKE:
+            assert now_ms() < deadline
+            transfer(client, server)
+        assert client.state == ST_OPEN and server.state == ST_OPEN
+        print("text-memory before peak_rss_kib=" + str(peak_rss_kib()))
+        warm_rss: int = 0
+        for cycle in range(3):
+            start: int = now_ms()
+            for round in range(ROUNDS_PER_PASS):
+                text_round(client, server, cycle * ROUNDS_PER_PASS + round)
+            rss: int = peak_rss_kib()
+            print("text-memory pass=" + str(cycle + 1) + " rounds=" + str(ROUNDS_PER_PASS)
+                + " peak_rss_kib=" + str(rss) + " elapsed_ms=" + str(now_ms() - start))
+            assert rss > 0
+            if cycle == 0:
+                warm_rss = rss
+            assert rss <= warm_rss + 1024
+        print("TEXT-MEMORY-PLATEAU-OK")
+        return 0
+    finally:
+        client.abort()
+        server.abort()
+        client.release_resources()
+        server.release_resources()
+        listener.close()
+
+
+sys.exit(main())

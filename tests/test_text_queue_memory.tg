@@ -1,0 +1,23 @@
+"""Native allocation-counter probe for socket-adapter text queue ownership."""
+
+from tigr_net import Conn
+from tigr_websocket.netio import WsConfig, WsServerSocket
+
+
+def main() -> None:
+    config: WsConfig = WsConfig()
+    config.io_chunk = 512
+    placeholder: Conn = Conn(-1, 0)
+    sender = WsServerSocket(placeholder, config)
+    for _ in range(10000):
+        assert sender.queue_text("fixed text")
+        assert sender.pending() == 12
+        assert sender.outq[0] == 129 and sender.outq[1] == 10
+        sender._wrote(sender.pending())
+        assert sender.pending() == 0
+    sender.release_resources()
+    del sender
+    print("TEXT-QUEUE-COUNTERS-OK")
+
+
+main()

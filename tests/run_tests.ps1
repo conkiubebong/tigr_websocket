@@ -47,12 +47,24 @@ Step 'test_net (socket adapter)' {
     & $Daomai build --release --path . @deps tests/test_net.tg -o "$tmp\test_net.exe"
     if ($LASTEXITCODE -eq 0) { & "$tmp\test_net.exe" }
 }
+Step 'text queue ownership counters (windows)' {
+    & $Daomai build --release --mem-stats --path . @deps tests/test_text_queue_memory.tg -o "$tmp\text_memory.exe"
+    if ($LASTEXITCODE -eq 0) {
+        $output = & "$tmp\text_memory.exe" 2>&1 | Out-String
+        Write-Host $output
+        $live = [regex]::Match($output, '(?m)^mem: alloc=\d+ free=\d+ live=(\d+)\b')
+        if (-not $live.Success -or [long]$live.Groups[1].Value -gt 1000) {
+            Write-Host 'FAILED: repeated text queues retain native allocations'
+            $script:failed++
+        }
+    }
+}
 
 if (-not $NoLinux -and (Get-Command wsl -ErrorAction SilentlyContinue)) {
     Write-Host '--- linux-x64 (cross-built, run in WSL)'
     function To-Wsl([string]$p) { $d = $p.Substring(0, 1).ToLower(); return "/mnt/$d" + $p.Substring(2).Replace('\', '/') }
     $sh = "cd " + (To-Wsl $root) + "`n"
-    foreach ($t in 'test_conn', 'test_golden', 'test_pmd', 'test_net') {
+    foreach ($t in 'test_conn', 'test_golden', 'test_pmd', 'test_net', 'test_text_memory_linux') {
         Step "build $t (linux)" { & $Daomai build --release --target=linux --path $linuxSys --path . @deps "tests/$t.tg" -o "$tmp\${t}_linux" }
         $sh += "echo '== $t (linux)'; timeout 600 " + (To-Wsl "$tmp\${t}_linux") + " || echo 'FAILED: $t'`n"
     }

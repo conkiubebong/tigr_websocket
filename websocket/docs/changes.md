@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `WsSocket.queue_text` releases its encoded byte list after serialization.
+  Native text/echo memory regressions cover both allocation counts and RSS.
+
 - The receive loop reuses frame-header and UTF-8 decoding state for the lifetime of a connection.
 
 - New import `websocket`: the same names as `tigr_websocket`.

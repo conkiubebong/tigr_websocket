@@ -476,7 +476,8 @@ ext_event would return an event."""
 
     def queue_text(self, text: str) -> bool:
         """Queue a text message (see `queue_message`)."""
-        return self.queue_message(False, utf8_encode(text))
+        encoded: list[int] = utf8_encode(text)
+        return self.queue_message(False, encoded)
 
     def queue_binary(self, data: list[int]) -> bool:
         """Queue a binary message."""
