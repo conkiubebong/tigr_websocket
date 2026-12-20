@@ -14,7 +14,7 @@
     "upgrade",
     "realtime"
   ],
-  "latest": "v0.6.12",
+  "latest": "v0.6.11",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-websocket/releases/download/v0.1.5/tigr-websocket-v0.1.5.zip",
