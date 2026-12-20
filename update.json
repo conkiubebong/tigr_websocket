@@ -198,10 +198,10 @@
       "dependencies": {
         "tigr_bytesutil": "v0.2.1",
         "tigr_checksums": "v0.3.1",
-        "tigr_deflate": "v0.3.0",
-        "tigr_http": "v0.4.5",
-        "tigr_net": "v0.3.2",
-        "tigr_task": "v0.2.0"
+        "tigr_deflate": "v0.4.0",
+        "tigr_http": "v0.4.18",
+        "tigr_net": "v0.3.12",
+        "tigr_task": "v0.2.1"
       }
     }
   },
