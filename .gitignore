@@ -7,3 +7,4 @@ tests/golden/rust/target/
 
 tests/oracle/rust/target/
 tests/oracle/go/*.exe
+modules/
