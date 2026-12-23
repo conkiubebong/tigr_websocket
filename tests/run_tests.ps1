@@ -1,4 +1,4 @@
-﻿# Runs every test of tigr_websocket from a clean checkout (run from any directory).
+# Runs every test of tigr_websocket from a clean checkout (run from any directory).
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tests.ps1 [-Daomai PATH] [-NoLinux] [-Interop] [-NoRust] [-TigrTask PATH]
 #
@@ -60,7 +60,9 @@ Step 'text queue ownership counters (windows)' {
     }
 }
 
-if (-not $NoLinux -and (Get-Command wsl -ErrorAction SilentlyContinue)) {
+# The Linux steps need a WSL distribution; wsl.exe alone (as on CI runners) is not enough.
+if (-not $NoLinux) { if (Get-Command wsl -ErrorAction SilentlyContinue) { wsl -- true *> $null }; if (-not (Get-Command wsl -ErrorAction SilentlyContinue) -or $LASTEXITCODE -ne 0) { Write-Host 'SKIP  linux-x64 steps: no WSL distribution'; $NoLinux = $true } }
+if (-not $NoLinux) {
     Write-Host '--- linux-x64 (cross-built, run in WSL)'
     function To-Wsl([string]$p) { $d = $p.Substring(0, 1).ToLower(); return "/mnt/$d" + $p.Substring(2).Replace('\', '/') }
     $sh = "cd " + (To-Wsl $root) + "`n"

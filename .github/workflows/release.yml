@@ -13,3 +13,6 @@ permissions:
 jobs:
   module:
     uses: conkiubebong/Tigr/.github/workflows/module-release.yml@main
+    with:
+      # v0.2.12 keeps 20100 blocks alive in the text queue memory check; v0.2.37 keeps 66.
+      daomai-release: v0.2.37
