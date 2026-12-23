@@ -14,7 +14,7 @@
     "upgrade",
     "realtime"
   ],
-  "latest": "v0.6.11",
+  "latest": "v0.6.13",
   "versions": {
     "v0.1.5": {
       "url": "https://github.com/conkiubebong/tigr-websocket/releases/download/v0.1.5/tigr-websocket-v0.1.5.zip",
@@ -201,6 +201,19 @@
         "tigr_deflate": "v0.4.0",
         "tigr_http": "v0.4.18",
         "tigr_net": "v0.3.12",
+        "tigr_task": "v0.2.1"
+      }
+    },
+    "v0.6.13": {
+      "url": "https://github.com/conkiubebong/tigr_websocket/releases/download/v0.6.13/tigr_websocket-v0.6.13.zip",
+      "sha256": "758422b1bc0c8e07873d281c1b0811df2a755dc7f6ea3f5a0bb5f951aa15c252",
+      "date": "2026-12-23",
+      "dependencies": {
+        "tigr_bytesutil": "v0.2.1",
+        "tigr_checksums": "v0.3.1",
+        "tigr_deflate": "v0.4.0",
+        "tigr_http": "v0.4.21",
+        "tigr_net": "v0.3.13",
         "tigr_task": "v0.2.1"
       }
     }
