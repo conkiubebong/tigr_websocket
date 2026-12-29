@@ -50,7 +50,9 @@ Step 'test_net (socket adapter)' {
 Step 'text queue ownership counters (windows)' {
     & $Daomai build --release --mem-stats --path . @deps tests/test_text_queue_memory.tg -o "$tmp\text_memory.exe"
     if ($LASTEXITCODE -eq 0) {
-        $output = & "$tmp\text_memory.exe" 2>&1 | Out-String
+        # cmd /c merges stderr before PowerShell sees it; a direct 2>&1 on a native exe wraps stderr
+        # lines in a NativeCommandError (prefixing them), which breaks the ^mem: alloc= anchor below.
+        $output = (& cmd /c "`"$tmp\text_memory.exe`" 2>&1") -join "`n"
         Write-Host $output
         $live = [regex]::Match($output, '(?m)^mem: alloc=\d+ free=\d+ live=(\d+)\b')
         if (-not $live.Success -or [long]$live.Groups[1].Value -gt 1000) {
